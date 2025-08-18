@@ -23,12 +23,18 @@ export default function RawScriptPage({ params }: { params: { id: string } }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [notification, setNotification] = useState("")
+  const [origin, setOrigin] = useState("")
+
+  useEffect(() => {
+    // Set origin on client side
+    setOrigin(window.location.origin)
+  }, [])
 
   useEffect(() => {
     const fetchProject = async () => {
       try {
         // Try to fetch project from server storage
-        const response = await fetch(`/raw/${params.id}`, {
+        const response = await fetch(`/api/raw/${params.id}`, {
           method: 'GET',
           headers: {
             'Accept': 'application/json',
@@ -236,10 +242,11 @@ export default function RawScriptPage({ params }: { params: { id: string } }) {
             <h3 className="text-lg font-semibold text-orange-400">Loadstring</h3>
             <div className="flex items-center gap-2">
               <code className="flex-1 bg-gray-900 border border-orange-500/20 rounded-lg p-3 font-mono text-sm text-orange-100">
-                {`loadstring(game:HttpGet("${project.rawLink}"))()`}
+                {origin ? `loadstring(game:HttpGet("${origin}/api/raw/${project.id}"))()` : 'Loading...'}
               </code>
               <Button
-                onClick={() => copyToClipboard(`loadstring(game:HttpGet("${project.rawLink}"))()`, "Loadstring")}
+                onClick={() => copyToClipboard(`loadstring(game:HttpGet("${origin}/api/raw/${project.id}"))()`, "Loadstring")}
+                disabled={!origin}
                 variant="outline"
                 size="sm"
                 className="bg-black border-orange-500 text-orange-400 hover:bg-orange-500/10"

@@ -25,7 +25,6 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
   try {
     const userId = request.nextUrl.searchParams.get("userId")
     const scriptId = params.id
-    const acceptHeader = request.headers.get("accept") || ""
 
     await ensureDataDirectory()
 
@@ -33,15 +32,6 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
     const project = projects[scriptId]
 
     if (!project) {
-      // If requesting JSON (from pastebin interface), return JSON error
-      if (acceptHeader.includes("application/json")) {
-        return NextResponse.json(
-          { error: "Project not found" }, 
-          { status: 404 }
-        )
-      }
-      
-      // Otherwise return Lua script error
       return new NextResponse(
         `-- LuaGuard Protection System\ngame.Players.LocalPlayer:Kick("Script not found or has been removed!")`,
         {
@@ -54,15 +44,7 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
       )
     }
 
-    // If requesting JSON data (from the pastebin interface)
-    if (acceptHeader.includes("application/json")) {
-      return NextResponse.json({
-        project,
-        success: true
-      })
-    }
-
-    // For Roblox HttpGet requests (raw script content)
+    // For Roblox HttpGet requests (raw script content only)
     if (!userId && project.type === "user-management") {
       return new NextResponse(
         `-- LuaGuard Protection System\ngame.Players.LocalPlayer:Kick("Invalid user identification!")`,
@@ -147,16 +129,6 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
     )
   } catch (error) {
     console.error("Error serving script:", error)
-    
-    // Return appropriate error format based on request type
-    const acceptHeader = request.headers.get("accept") || ""
-    if (acceptHeader.includes("application/json")) {
-      return NextResponse.json(
-        { error: "Server error - Please try again later!" }, 
-        { status: 500 }
-      )
-    }
-    
     return new NextResponse(
       `-- LuaGuard Protection System\ngame.Players.LocalPlayer:Kick("Server error - Please try again later!")`,
       {
