@@ -28,7 +28,7 @@ export default function RawScriptPage({ params }: { params: { id: string } }) {
     const fetchProject = async () => {
       try {
         // Try to fetch project from server storage
-        const response = await fetch(`/api/raw/${params.id}`, {
+        const response = await fetch(`/raw/${params.id}`, {
           method: 'GET',
           headers: {
             'Accept': 'application/json',
